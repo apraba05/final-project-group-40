@@ -1,4 +1,9 @@
-"""Parse a model's final answer out of its raw output and grade it against gold."""
+"""Parse a model's final answer out of its raw output and grade it against gold.
+
+If the output has an 'Answer:' line, only that line's answer is trusted. An
+'Answer:' line with no usable answer is a parse failure, not a cue to guess
+from the reasoning above it, because a wrong guess would silently mislabel.
+"""
 
 import re
 
@@ -25,11 +30,10 @@ def parse_number(text: str) -> str | None:
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text)  # 1,234 -> 1234
     tail = after_last_answer(text)
     if tail is not None:
-        match = re.search(NUMBER, tail)
-        if match:
-            return normalize_number(match.group())
-    numbers = re.findall(NUMBER, text)
-    return normalize_number(numbers[-1]) if numbers else None
+        numbers = re.findall(NUMBER, tail)[:1]
+    else:
+        numbers = re.findall(NUMBER, text)[-1:]
+    return normalize_number(numbers[0]) if numbers else None
 
 
 def parse_letter(text: str, n_choices: int) -> str | None:
@@ -39,11 +43,10 @@ def parse_letter(text: str, n_choices: int) -> str | None:
     standalone_letter = rf"(?<![A-Za-z])[{LETTERS[:n_choices]}](?![A-Za-z])"
     tail = after_last_answer(text)
     if tail is not None:
-        match = re.search(standalone_letter, tail)
-        if match:
-            return match.group()
-    letters = re.findall(standalone_letter, text)
-    return letters[-1] if letters else None
+        letters = re.findall(standalone_letter, tail)[:1]
+    else:
+        letters = re.findall(standalone_letter, text)[-1:]
+    return letters[0] if letters else None
 
 
 def grade(row: dict, output: str) -> dict:
