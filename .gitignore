@@ -15,3 +15,7 @@ hf_cache/
 
 # macOS
 .DS_Store
+
+# Local tool config
+.vscode/
+.idea/
