@@ -1,1 +1,15 @@
-# Prompt templates for each dataset. Filled in when the labelling runs are added.
+# Prompt text and output budget per dataset. Keys match the `dataset` column
+# of data/questions.parquet.
+system: "You are a careful assistant. Follow the requested answer format exactly."
+
+gsm8k:
+  instruction: "Solve the problem step by step. End with a final line exactly of the form 'Answer: <number>'."
+  max_tokens: 512
+
+mmlu:
+  instruction: "Think briefly, then end with a final line exactly of the form 'Answer: <letter>'."
+  max_tokens: 384
+
+commonsense_qa:
+  instruction: "Think briefly, then end with a final line exactly of the form 'Answer: <letter>'."
+  max_tokens: 384
