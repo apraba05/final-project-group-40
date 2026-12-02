@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Run artefacts
+logs/
+
+# Model weights and Hugging Face downloads
+models/
+.cache/
+hf_cache/
+*.safetensors
+*.gguf
+
+# macOS
+.DS_Store
