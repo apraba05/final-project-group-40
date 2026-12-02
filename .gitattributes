@@ -1,0 +1,10 @@
+# Dev-only files left out of the submission archive (`make submission`).
+# pytest.ini is kept on purpose: without it a plain `pytest` cannot import the code.
+labels/pilot/ export-ignore
+logs/ export-ignore
+models/ export-ignore
+labelling/pilot_local.py export-ignore
+report/ export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
+.python-version export-ignore
