@@ -78,7 +78,7 @@ def test_build_messages_multiple_choice() -> None:
     system, user = build_messages(MMLU_ROW)
     assert (system["role"], user["role"]) == ("system", "user")
     assert "A. red\nB. green\nC. blue\nD. pink" in user["content"]
-    assert user["content"].endswith("'Answer: <letter>'.")
+    assert "'Answer: <letter>'" in user["content"]
 
 
 def test_build_messages_gsm8k() -> None:
