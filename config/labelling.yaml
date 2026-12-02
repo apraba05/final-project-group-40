@@ -1,0 +1,8 @@
+# Settings for the GPU labelling run (labelling/label.py).
+models:
+  small: Qwen/Qwen2.5-1.5B-Instruct
+  large: Qwen/Qwen2.5-7B-Instruct-AWQ
+max_model_len: 4096
+gpu_memory_utilization: 0.90
+chunk_size: 256
+seed: 42
