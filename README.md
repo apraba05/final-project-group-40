@@ -17,6 +17,38 @@ make questions  # rebuild data/questions.parquet
 make pilot      # try prompts and grading on a local Ollama model (run `ollama serve` first)
 ```
 
+## Labelling (GPU)
+
+The labelling scripts run both models over the question set with
+[vLLM](https://docs.vllm.ai), which needs Linux and an NVIDIA GPU. On Windows,
+use WSL2:
+
+1. Install an up-to-date NVIDIA driver on Windows, then install WSL2 with Ubuntu
+   (`wsl --install` in an administrator PowerShell).
+2. Inside Ubuntu, check the GPU is visible with `nvidia-smi`.
+3. Install Python 3.11 and `make`, then clone this repo inside the Linux
+   filesystem (not under `/mnt/c`, which is slow).
+4. Create the environment and add the GPU dependencies:
+
+```bash
+make setup
+.venv/bin/python -m pip install -r requirements-gpu.txt
+```
+
+Then run:
+
+```bash
+make label-pilot  # 20 questions per dataset with each model, into labels/pilot/
+make label        # full run in the background: small model, then large
+make latency      # one-at-a-time latency benchmark -> results/latency_benchmark.csv
+make summary      # accuracy and small/large overlap -> labels/summary.csv
+```
+
+`make label` writes `labels/small.jsonl` and `labels/large.jsonl` and logs to
+`logs/`. It saves after every chunk and skips questions that are already
+labelled, so it can be rerun after an interruption. Models and run settings
+are in `config/labelling.yaml`.
+
 ## Layout
 
 | Path         | Contents                                              |
