@@ -1,1 +1,5 @@
-# Per-token prices for the small and large models. Filled in when the models are chosen.
+# Hosted API prices used to cost the models (USD per 1M tokens).
+# We run both models locally; these prices stand in for what a hosted API would charge.
+small: {model: Qwen2.5-1.5B-Instruct, input_per_m: 0.10, output_per_m: 0.10, provider: Fireworks AI, url: "https://docs.fireworks.ai/serverless/pricing", retrieved: 2026-12-02}
+large: {model: Qwen2.5-7B-Instruct, input_per_m: 0.20, output_per_m: 0.20, provider: Fireworks AI, url: "https://docs.fireworks.ai/serverless/pricing", retrieved: 2026-12-02}
+note: "Neither model has its own listed per-token price; these are Fireworks' published size-tier rates (under 4B and 4B-16B parameters, same rate for input and output). Fireworks hosts both models for on-demand deployment only, not serverless."
