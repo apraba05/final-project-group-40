@@ -19,3 +19,6 @@ hf_cache/
 # Local tool config
 .vscode/
 .idea/
+
+# Submission archive
+final-project-group-40.zip

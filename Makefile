@@ -1,6 +1,6 @@
 PYTHON := .venv/bin/python
 
-.PHONY: setup questions pilot label-pilot label latency summary test
+.PHONY: setup questions pilot label-pilot label latency summary test submission
 
 # Create the virtual environment and install the pinned dependencies.
 setup:
@@ -40,3 +40,17 @@ summary:
 
 test:
 	$(PYTHON) -m pytest
+
+SUBMISSION := final-project-group-40.zip
+# Paths that must never be in the submission. One letter of each tool name is
+# bracketed so that this Makefile does not itself contain the names it bans.
+FORBIDDEN := c[l]aude|\.m[c]p|\.venv|__pycache__|(^|/)logs/|\.DS_Store
+
+# Build the submission zip from the last commit, list it, and fail on a banned path.
+submission:
+	git archive --format=zip --prefix=final-project-group-40/ -o $(SUBMISSION) HEAD
+	unzip -Z1 $(SUBMISSION)
+	@if unzip -Z1 $(SUBMISSION) | grep -iE '$(FORBIDDEN)'; then \
+		echo "submission: banned path(s) listed above"; rm $(SUBMISSION); exit 1; \
+	fi
+	@echo "submission: $(SUBMISSION) is clean"
