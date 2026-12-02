@@ -14,6 +14,7 @@ Requires Python 3.11 and `make`.
 make setup      # create .venv and install requirements.txt
 make test       # run the test suite
 make questions  # rebuild data/questions.parquet
+make pilot      # try prompts and grading on a local Ollama model (run `ollama serve` first)
 ```
 
 ## Layout
