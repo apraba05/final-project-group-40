@@ -1,6 +1,6 @@
 PYTHON := .venv/bin/python
 
-.PHONY: setup questions pilot label-pilot label latency summary test submission splits features router router-final
+.PHONY: setup questions pilot label-pilot label latency summary test submission splits features router router-final eval clean
 
 # Router and evaluation (CPU only). Override LABELS to point at another labels directory.
 LABELS := labels
@@ -18,6 +18,22 @@ router:
 # Scores the test sets. Run once, after both of us agree the setup is frozen.
 router-final:
 	$(PYTHON) -m router.run --labels $(LABELS) --final
+
+# The whole evaluation from the committed labels: no GPU and no LLM calls.
+# Setup is skipped when .venv already exists, so this also works offline (e.g. in Docker).
+# Note that router-final scores the test sets.
+eval:
+	@test -x $(PYTHON) || $(MAKE) setup
+	$(MAKE) splits features router router-final
+	cat results/summary.md
+
+# Remove caches and generated results. Never touches data/, labels/ or the GPU benchmark.
+clean:
+	rm -rf .pytest_cache
+	find labelling router tests -name __pycache__ -prune -exec rm -rf {} +
+	rm -f results/router_*.csv results/calibration.csv results/errors_by_group.csv
+	rm -f results/failure_examples.md results/summary.md results/run_info.json
+	rm -f figures/*.png figures/*.pdf
 
 # Create the virtual environment and install the pinned dependencies.
 setup:
