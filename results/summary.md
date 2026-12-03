@@ -64,7 +64,7 @@ Validation only. Test and cross-domain sets have not been scored.
 | text+embeddings | tree | pre-router | 10x | val | gross | 0.757 | 0.467 | 0.500 | -0.002 | False | False | False | nan | nan |
 | text+embeddings | tree | pre-router | 10x | val | net | 0.757 | 0.469 | 0.500 | -0.002 | False | False | False | nan | nan |
 | text+embeddings | tree | pre-router | gpu | val | gross | 0.757 | 0.820 | 0.500 | 0.028 | True | False | False | nan | nan |
-| text+embeddings | tree | pre-router | gpu | val | net | 0.757 | 0.836 | 0.500 | 0.020 | True | False | False | nan | nan |
+| text+embeddings | tree | pre-router | gpu | val | net | 0.757 | 0.828 | 0.500 | 0.024 | True | False | False | nan | nan |
 | all | tree | cascade | real | val | gross | 0.747 | 0.647 | 0.835 | 0.001 | False | False | False | nan | nan |
 | all | tree | cascade | real | val | net | 0.747 | 0.659 | 0.835 | -0.002 | False | False | False | nan | nan |
 | all | tree | cascade | 2x | val | gross | 0.747 | 0.647 | 0.835 | 0.001 | False | False | False | nan | nan |
@@ -72,33 +72,33 @@ Validation only. Test and cross-domain sets have not been scored.
 | all | tree | cascade | 5x | val | gross | 0.747 | 0.338 | 0.835 | 0.011 | False | True | False | nan | nan |
 | all | tree | cascade | 5x | val | net | 0.747 | 0.343 | 0.835 | 0.010 | False | True | False | nan | nan |
 | all | tree | cascade | 10x | val | gross | 0.747 | 0.236 | 0.835 | 0.013 | False | True | False | nan | nan |
-| all | tree | cascade | 10x | val | net | 0.747 | 0.238 | 0.835 | 0.012 | True | True | True | nan | nan |
+| all | tree | cascade | 10x | val | net | 0.747 | 0.238 | 0.835 | 0.012 | False | True | False | nan | nan |
 | all | tree | cascade | gpu | val | gross | 0.747 | 0.839 | 0.835 | 0.009 | False | False | False | nan | nan |
-| all | tree | cascade | gpu | val | net | 0.747 | 0.855 | 0.835 | 0.001 | False | False | False | nan | nan |
+| all | tree | cascade | gpu | val | net | 0.747 | 0.847 | 0.835 | 0.005 | False | False | False | nan | nan |
 
 ## Router overhead on CPU, batch size 1 (ms)
 
 | feature_set | model | median_features_ms | median_embedding_ms | median_predict_ms | median_total_ms | p95_total_ms | classifier_negligible |
 |---|---|---|---|---|---|---|---|
-| text | logreg | 0.185 | 0.000 | 0.942 | 1.134 | 1.724 | True |
-| text | tree | 0.120 | 0.000 | 0.290 | 0.417 | 0.731 | True |
-| text_no_dataset | logreg | 0.071 | 0.000 | 0.602 | 0.692 | 1.070 | True |
-| text_no_dataset | tree | 0.072 | 0.000 | 0.239 | 0.312 | 0.514 | True |
-| embeddings | logreg | 0.040 | 25.178 | 0.590 | 25.909 | 61.048 | True |
-| embeddings | tree | 0.040 | 25.178 | 0.242 | 25.501 | 60.663 | True |
-| text+embeddings | logreg | 0.116 | 25.178 | 0.570 | 26.085 | 61.179 | True |
-| text+embeddings | tree | 0.117 | 25.178 | 0.231 | 25.537 | 60.704 | True |
-| confidence | logreg | 0.040 | 0.000 | 0.552 | 0.593 | 0.881 | True |
-| confidence | tree | 0.039 | 0.000 | 0.224 | 0.265 | 0.392 | True |
-| all | logreg | 0.121 | 25.178 | 0.562 | 25.964 | 61.298 | True |
-| all | tree | 0.125 | 25.178 | 0.229 | 25.631 | 61.007 | True |
+| text | logreg | 0.141 | 0.000 | 0.740 | 0.879 | 1.191 | True |
+| text | tree | 0.088 | 0.000 | 0.205 | 0.292 | 0.467 | True |
+| text_no_dataset | logreg | 0.049 | 0.000 | 0.424 | 0.481 | 0.769 | True |
+| text_no_dataset | tree | 0.049 | 0.000 | 0.164 | 0.215 | 0.370 | True |
+| embeddings | logreg | 0.029 | 12.995 | 0.406 | 13.352 | 36.437 | True |
+| embeddings | tree | 0.027 | 12.995 | 0.161 | 13.144 | 36.253 | True |
+| text+embeddings | logreg | 0.082 | 12.995 | 0.394 | 13.539 | 36.678 | True |
+| text+embeddings | tree | 0.082 | 12.995 | 0.157 | 13.284 | 36.377 | True |
+| confidence | logreg | 0.029 | 0.000 | 0.381 | 0.412 | 0.674 | True |
+| confidence | tree | 0.029 | 0.000 | 0.152 | 0.182 | 0.302 | True |
+| all | logreg | 0.087 | 12.995 | 0.389 | 13.467 | 36.710 | True |
+| all | tree | 0.089 | 12.995 | 0.153 | 13.204 | 36.416 | True |
 
 ## Expected end-to-end latency (ms per question)
 
 | mode | feature_set | model | split | router_overhead_ms | end_to_end_ms | always_large_ms |
 |---|---|---|---|---|---|---|
-| pre-router | text+embeddings | tree | val | 25.537 | 1331.630 | 1593.475 |
-| cascade | all | tree | val | 25.631 | 1362.309 | 1593.475 |
+| pre-router | text+embeddings | tree | val | 13.284 | 1319.377 | 1593.475 |
+| cascade | all | tree | val | 13.204 | 1349.882 | 1593.475 |
 
 ## Mean and std over split seeds 0-4 (real prices, gross)
 
@@ -122,7 +122,7 @@ Validation only. Test and cross-domain sets have not been scored.
 | feature_set | model | real gross | real net | 2x gross | 2x net | 5x gross | 5x net | 10x gross | 10x net | gpu gross | gpu net |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | all | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
-| all | tree | fail | fail | fail | fail | fail | fail | fail | pass | fail | fail |
+| all | tree | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
 | confidence | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
 | confidence | tree | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
 | embeddings | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
