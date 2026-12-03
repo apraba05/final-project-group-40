@@ -216,6 +216,27 @@ def markdown_table(table: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+def pass_matrix(points: pd.DataFrame, split: str) -> pd.DataFrame:
+    """Pass or fail for every model under every cost model, gross and net, on one split."""
+    part = points[points["split"] == split]
+    column = part["cost_model"] + " " + part["kind"]
+    verdict = part["passes"].map({True: "pass", False: "fail"})
+    table = part.assign(column=column, verdict=verdict).pivot(index=KEYS, columns="column",
+                                                             values="verdict")
+    return table[list(column.unique())].reset_index()
+
+
+def cross_domain_gap(points: pd.DataFrame) -> pd.DataFrame:
+    """Router-versus-random advantage in domain and cross domain; empty before the final run."""
+    part = points[points["split"].isin(["test", "xdomain_test"]) & (points["cost_model"] == "real")
+                  & (points["kind"] == "gross")]
+    if part.empty:
+        return part
+    table = part.pivot(index=KEYS, columns="split", values=["gain_over_random", "area"])
+    table.columns = [f"{metric} {split}" for metric, split in table.columns]
+    return table.reset_index()
+
+
 def write_summary(context: Context, tables: dict, best: dict, scored: list[str], path: Path) -> None:
     """results/summary.md: the key numbers, gross against net, and pass/fail."""
     fixed = []
@@ -262,6 +283,11 @@ def write_summary(context: Context, tables: dict, best: dict, scored: list[str],
         "- A threshold picked on val sits at the accuracy limit, so pass/fail can flip on new data.",
         "",
     ]
+    sections += [(f"Pass or fail per model and price ratio ({s})", pass_matrix(points, s))
+                 for s in scored]
+    gap = cross_domain_gap(points)
+    if len(gap):
+        sections.append(("Cross-domain gap (real prices, gross)", gap))
     for title, table in sections:
         notes += [f"## {title}", "", markdown_table(table) if len(table) else "not available", ""]
     path.write_text("\n".join(notes), encoding="utf-8")
