@@ -3,6 +3,7 @@
 import platform
 import time
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 import pandas as pd
@@ -32,14 +33,14 @@ def cpu_name() -> str:
     return platform.processor() or platform.machine()
 
 
-def milliseconds(action) -> tuple[float, object]:
+def milliseconds(action: Callable[[], object]) -> tuple[float, object]:
     """Run a function once and return how long it took, with its result."""
     start = time.perf_counter()
     result = action()
     return (time.perf_counter() - start) * 1000, result
 
 
-def time_query(row: dict, encoder, models: dict) -> dict[tuple[str, str], dict]:
+def time_query(row: dict, encoder: object, models: dict) -> dict[tuple[str, str], dict]:
     """Time every router variant on one question, step by step."""
     block_ms, blocks = {}, {}
     block_ms["text"], blocks["text"] = milliseconds(lambda: list(text_row(row).values()))

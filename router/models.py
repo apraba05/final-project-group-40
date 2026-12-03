@@ -3,6 +3,7 @@
 from itertools import product
 
 import numpy as np
+from sklearn.base import ClassifierMixin
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
@@ -37,7 +38,7 @@ def feature_mode(feature_set: str) -> str:
     return CASCADE if "confidence" in FEATURE_SETS[feature_set] else PRE
 
 
-def predict(model, features: np.ndarray) -> np.ndarray:
+def predict(model: ClassifierMixin, features: np.ndarray) -> np.ndarray:
     """Probability that the small model answers correctly."""
     probabilities = model.predict_proba(features)
     if 1 not in model.classes_:

@@ -15,7 +15,7 @@ from router.routing import (ACCURACY_SHARE, COST_LIMIT, Questions, baselines, or
 COST_LABEL = "Mean cost per question (always-large = 1.00)"
 
 
-def save(figure, directory: Path, name: str) -> None:
+def save(figure: plt.Figure, directory: Path, name: str) -> None:
     """Write one figure as a 150 dpi PNG and a PDF."""
     directory.mkdir(parents=True, exist_ok=True)
     figure.tight_layout()
@@ -24,7 +24,7 @@ def save(figure, directory: Path, name: str) -> None:
     plt.close(figure)
 
 
-def draw_curves(axis, q: Questions, routers: dict[str, pd.DataFrame]) -> None:
+def draw_curves(axis: plt.Axes, q: Questions, routers: dict[str, pd.DataFrame]) -> None:
     """Router curves against random, the oracle, both fixed models and the target lines."""
     low = q.small_cost.mean()
     grid = np.linspace(low, 1.0, 40)
