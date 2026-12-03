@@ -6,6 +6,7 @@ import pytest
 
 from router.cost import CASCADE, PRE, normalised_costs, routed_cost
 from router.features import CATEGORY_OF, check_no_leakage, text_row
+from router.overhead import expected_latency_ms
 from router.routing import (Questions, baselines, break_even_overhead, curve, normalised_area,
                             operating_point, pick_threshold, random_expected, random_interval,
                             success)
@@ -99,6 +100,16 @@ def test_beating_random_needs_the_interval() -> None:
     # Random routing at cost 0.55 averages 0.91 accuracy here.
     result = success(q, {"accuracy": 0.912, "cost": 0.55})
     assert result["passes_vs_mean"] and not result["passes"]
+
+
+def test_latency_counts_overhead_and_cascade_calls() -> None:
+    """End-to-end time adds the router to the chosen model, and a cascade also runs small."""
+    frame = pd.DataFrame({"dataset": ["gsm8k", "gsm8k"]})
+    latency = pd.DataFrame({"median_s": [1.0, 3.0]}, index=pd.MultiIndex.from_tuples(
+        [("small", "gsm8k"), ("large", "gsm8k")]))
+    to_small = np.array([True, False])
+    assert expected_latency_ms(frame, to_small, False, 10.0, latency) == (2010.0, 3000.0)
+    assert expected_latency_ms(frame, to_small, True, 10.0, latency) == (2510.0, 3000.0)
 
 
 def toy_frame() -> pd.DataFrame:
