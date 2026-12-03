@@ -84,7 +84,7 @@ def embedding_text(row: dict) -> str:
     return f"{row['question']}\n{format_choices(row['choices'])}"
 
 
-def load_encoder():
+def load_encoder() -> object:
     """Load the sentence-embedding model on the CPU."""
     from sentence_transformers import SentenceTransformer  # slow import, only needed here
 

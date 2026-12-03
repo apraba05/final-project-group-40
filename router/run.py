@@ -47,7 +47,8 @@ def fit_variants(frame: pd.DataFrame, splits: pd.Series, matrices: dict, scored:
 class Context:
     """Everything about the data that stays fixed while variants are scored."""
 
-    def __init__(self, frame, splits, embeddings, prices, latency):
+    def __init__(self, frame: pd.DataFrame, splits: pd.Series, embeddings: pd.DataFrame,
+                 prices: dict, latency: pd.DataFrame | None) -> None:
         """Keep the shared inputs together."""
         self.frame, self.splits, self.embeddings = frame, splits, embeddings
         self.prices, self.latency = prices, latency
@@ -63,7 +64,8 @@ class Context:
         return Questions(part["small_correct"].to_numpy(), part["large_correct"].to_numpy(),
                          small, large), scale
 
-    def overhead(self, split: str, cost_model: str, feature_set: str, ms: float, scale: float):
+    def overhead(self, split: str, cost_model: str, feature_set: str, ms: float,
+                 scale: float) -> np.ndarray:
         """Router cost per question for one variant."""
         tokens = self.embeddings.loc[self.subset(split).index, "n_tokens"].to_numpy()
         return overhead_cost(cost_model, tokens, ms / 1000, "embeddings" in FEATURE_SETS[feature_set],
@@ -207,7 +209,8 @@ def make_figures(context: Context, variants: dict, best: dict, ablation: pd.Data
 
 def markdown_table(table: pd.DataFrame) -> str:
     """A small Markdown table with three decimals."""
-    def show(value) -> str:
+    def show(value: object) -> str:
+        """Format one cell."""
         return f"{value:.3f}" if isinstance(value, (float, np.floating)) else str(value)
 
     lines = ["| " + " | ".join(table.columns) + " |", "|" + "---|" * len(table.columns)]
