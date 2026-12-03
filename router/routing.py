@@ -9,7 +9,8 @@ from router.cost import routed_cost
 
 ACCURACY_SHARE = 0.90
 COST_LIMIT = 0.60
-DRAWS = 1000
+# Far more than the 1000 asked for: with fewer, verdicts at the interval's edge flip by seed.
+DRAWS = 200_000
 MIN_FOR_INTERVAL = 30
 
 
@@ -81,8 +82,10 @@ def random_interval(q: Questions, cost: float, draws: int = DRAWS, seed: int = 4
     rng = np.random.default_rng(seed)
     to_large = round(large_fraction(q, cost) * n)
     gain = q.large_ok - q.small_ok
-    accuracy = [(q.small_ok.sum() + gain[rng.choice(n, to_large, replace=False)].sum()) / n
-                for _ in range(draws)]
+    # Picking questions at random only matters through how many gain, lose or tie.
+    kinds = [int((gain == value).sum()) for value in (1, -1, 0)]
+    picked = rng.multivariate_hypergeometric(kinds, to_large, size=draws)
+    accuracy = (q.small_ok.sum() + picked[:, 0] - picked[:, 1]) / n
     return tuple(np.percentile(accuracy, [2.5, 97.5]).tolist())
 
 
