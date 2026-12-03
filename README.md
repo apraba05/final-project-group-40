@@ -17,6 +17,42 @@ make questions  # rebuild data/questions.parquet
 make pilot      # try prompts and grading on a local Ollama model (run `ollama serve` first)
 ```
 
+## Reproduce
+
+Every number in `results/` and every plot in `figures/` can be rebuilt from the
+committed labels (`labels/small.jsonl`, `labels/large.jsonl`) on a CPU. No GPU and
+no LLM calls are needed.
+
+```bash
+make eval   # setup (if .venv is missing), splits, features, router, router-final; prints results/summary.md
+make clean  # remove caches and generated results (never data/ or labels/)
+```
+
+`make eval` includes `router-final`, which scores the test and cross-domain sets.
+To rerun only the validation results, use `make splits features router`.
+
+With Docker, the image installs `requirements.txt` (CPU-only torch) and downloads
+the embedding model at build time, so the run itself works offline:
+
+```bash
+docker build -t router-eval .
+docker run --rm -v "$PWD/results:/app/results" -v "$PWD/figures:/app/figures" router-eval
+```
+
+The two mounts copy the outputs back to your checkout; without them they stay in
+the container.
+
+To regenerate the labels themselves you need an NVIDIA GPU; see
+[Labelling (GPU)](#labelling-gpu). That is optional: the committed labels are the
+ones the results were computed from.
+
+Run time and hardware. The validation pipeline (`make splits features router`)
+took 1 min 41 s natively and 4 min 36 s in Docker, both on an Apple M2 Pro
+(arm64, 16 GB). TODO: time `router-final`, which also scores the two test sets.
+The Docker image is about 2.8 GB. The router-overhead and latency tables in
+`results/summary.md` are timings, so they change from machine to machine; in our
+Docker run every other line of `results/summary.md` matched the committed file.
+
 ## Labelling (GPU)
 
 The labelling scripts run both models over the question set with
