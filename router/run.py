@@ -175,10 +175,11 @@ def analyse_mains(context: Context, variants: dict, best: dict, points: pd.DataF
                             & (points["split"] == split) & (points["cost_model"] == "real")]
             to_small = p >= chosen.iloc[0]["threshold"]
             if context.latency is not None:
-                router_ms, large_ms = expected_latency_ms(part, to_small, mode == CASCADE,
+                routed_ms, large_ms = expected_latency_ms(part, to_small, mode == CASCADE,
                                                           overhead_ms[key], context.latency)
-                latency_rows.append({"mode": mode, "split": split, "router_ms": router_ms,
-                                     "always_large_ms": large_ms})
+                latency_rows.append({"mode": mode, "feature_set": key[0], "model": key[1],
+                                     "split": split, "router_overhead_ms": overhead_ms[key],
+                                     "end_to_end_ms": routed_ms, "always_large_ms": large_ms})
             error_tables.append(errors_by_group(part, to_small).assign(mode=mode, split=split))
             calibrations[f"{mode}, {split}"] = reliability(p, part["small_correct"].to_numpy())
             examples += [f"## {mode} ({key[0]}, {key[1]}) on {split}", "",
@@ -270,6 +271,8 @@ def write_summary(context: Context, tables: dict, best: dict, scored: list[str],
         "# Router results", "", status, "",
         f"- Embeddings: {EMBEDDING_MODEL}. Its cost uses the `router_embedding` price in "
         "config/prices.yaml (a different model) as a stand-in.",
+        "- MiniLM reads at most 256 tokens; longer inputs (about 8% of MMLU) are cut off, "
+        "which can drop their answer options from the embedding.",
         "- GPU cost and latency use per-dataset median latencies; per-query times are not available.",
         "- Split seeds 0-4 reshuffle train and val only; the main test set stays fixed.",
         "- The 2x price ratio equals the real prices.",
