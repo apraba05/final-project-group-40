@@ -1,0 +1,134 @@
+"""Cost normalisation, leakage, splits and baselines on tiny hand-made examples."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from router.cost import CASCADE, PRE, normalised_costs, routed_cost
+from router.features import CATEGORY_OF, check_no_leakage, text_row
+from router.routing import (Questions, baselines, break_even_overhead, curve, normalised_area,
+                            operating_point, pick_threshold, random_expected, random_interval,
+                            success)
+from router.run import eval_splits
+from router.splits import assign_splits, reseed_splits
+
+PRICES = {"small": {"input_per_m": 1.0, "output_per_m": 1.0},
+          "large": {"input_per_m": 2.0, "output_per_m": 2.0}}
+# Four questions: both right, only large right, only small right, neither.
+TINY = Questions(small_ok=np.array([1, 0, 1, 0]), large_ok=np.array([1, 1, 0, 0]),
+                 small_cost=np.full(4, 0.5), large_cost=np.full(4, 1.0))
+
+
+def token_frame() -> pd.DataFrame:
+    """Two questions with known token counts."""
+    return pd.DataFrame({f"{m}_{t}_tokens": [10, 30] for m in ("small", "large")
+                         for t in ("prompt", "completion")})
+
+
+@pytest.mark.parametrize("cost_model, small_mean", [("real", 0.5), ("5x", 0.2), ("10x", 0.1)])
+def test_always_large_costs_one(cost_model: str, small_mean: float) -> None:
+    """Costs are scaled so always-large averages 1.00 and the ratio holds."""
+    small, large, _ = normalised_costs(token_frame(), cost_model, PRICES)
+    assert large.mean() == pytest.approx(1.0)
+    assert small.mean() == pytest.approx(small_mean)
+
+
+def test_pre_router_pays_one_model() -> None:
+    """A pre-router pays only for the model it picks."""
+    to_small = np.array([True, True, False, False])
+    assert routed_cost(TINY.small_cost, TINY.large_cost, to_small, PRE) == pytest.approx(0.75)
+
+
+def test_cascade_always_pays_small() -> None:
+    """A cascade pays for the small model on every question."""
+    to_small = np.array([True, True, False, False])
+    assert routed_cost(TINY.small_cost, TINY.large_cost, to_small, CASCADE) == pytest.approx(1.0)
+    assert routed_cost(TINY.small_cost, TINY.large_cost, to_small, CASCADE, 0.1) == pytest.approx(1.1)
+
+
+@pytest.mark.parametrize("column", ["small_correct", "small_parsed", "large_avg_logprob", "gold"])
+def test_leakage_assert(column: str) -> None:
+    """Columns that reveal the answer are rejected."""
+    with pytest.raises(AssertionError):
+        check_no_leakage(["small_avg_logprob", column])
+
+
+def test_text_features_cover_mmlu_subjects() -> None:
+    """All 57 subjects have a category and a row records it."""
+    assert len(CATEGORY_OF) == 57
+    row = text_row({"question": "Is 2 + 2 = 4?", "choices": ["a", "b"], "dataset": "mmlu",
+                    "subject": "virology"})
+    assert (row["category_other"], row["dataset_mmlu"], row["n_choices"]) == (1.0, 1.0, 2)
+    assert row["number_count"] == 3
+
+
+def test_baselines() -> None:
+    """Hand-computed accuracy and cost of the fixed baselines."""
+    result = baselines(TINY)
+    assert result["always_small"] == (0.5, 0.5)
+    assert result["always_large"] == (0.5, 1.0)
+    # Only the one question large rescues is worth paying for.
+    assert result["oracle"] == (0.75, 0.625)
+
+
+def test_random_baseline() -> None:
+    """Random routing interpolates between the two models and skips tiny intervals."""
+    q = Questions(np.zeros(100), np.ones(100), np.full(100, 0.5), np.ones(100))
+    assert random_expected(q, 0.75) == pytest.approx(0.5)
+    low, high = random_interval(q, 0.75, draws=50)
+    assert low == pytest.approx(0.5) and high == pytest.approx(0.5)
+    assert np.isnan(random_interval(TINY, 0.75)).all()
+
+
+def test_threshold_and_perfect_router() -> None:
+    """A router that ranks rescues correctly matches the oracle."""
+    q = Questions(np.array([1, 1, 0, 0]), np.ones(4), np.full(4, 0.5), np.ones(4))
+    p = np.array([0.9, 0.8, 0.2, 0.1])
+    points = curve(q, p, PRE)
+    threshold = pick_threshold(points, 1.0)
+    point = operating_point(q, p, threshold, PRE)
+    assert (point["accuracy"], point["cost"]) == (1.0, 0.75)
+    assert normalised_area(q, points) == pytest.approx(1.0, abs=0.01)
+    assert np.isnan(break_even_overhead(q, point))  # already above the 0.60 cost limit
+
+
+def test_beating_random_needs_the_interval() -> None:
+    """A point barely above random's mean beats the mean but does not pass."""
+    q = Questions(np.repeat([1, 0], [180, 20]), np.ones(200), np.full(200, 0.5), np.ones(200))
+    # Random routing at cost 0.55 averages 0.91 accuracy here.
+    result = success(q, {"accuracy": 0.912, "cost": 0.55})
+    assert result["passes_vs_mean"] and not result["passes"]
+
+
+def toy_frame() -> pd.DataFrame:
+    """A frame with all three datasets and one repeated question."""
+    n = 300
+    dataset = np.repeat(["gsm8k", "mmlu", "commonsense_qa"], 100)
+    frame = pd.DataFrame({"dataset": dataset, "small_correct": np.tile([0, 1], n // 2),
+                          "question": [f"q{i}" for i in range(n)]})
+    frame.loc[2, "question"] = "q0"
+    return frame
+
+
+def test_splits() -> None:
+    """Fractions hold, CommonsenseQA is cross-domain and repeats stay together."""
+    frame = toy_frame()
+    splits = assign_splits(frame)
+    assert set(splits[frame["dataset"] == "commonsense_qa"]) == {"xdomain_test"}
+    counts = splits.value_counts()
+    assert abs(counts["train"] - 120) <= 3 and abs(counts["test"] - 40) <= 3
+    assert splits[0] == splits[2]
+
+
+def test_reseeding_keeps_test_locked() -> None:
+    """Other seeds only move questions between train and val."""
+    frame = toy_frame()
+    base, other = assign_splits(frame), reseed_splits(frame, 1)
+    assert ((base == "test") == (other == "test")).all()
+    assert (base != other).any()
+
+
+def test_test_sets_need_final() -> None:
+    """Without --final only validation is scored."""
+    assert eval_splits(False) == ["val"]
+    assert "test" in eval_splits(True)
