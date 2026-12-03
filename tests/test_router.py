@@ -56,6 +56,7 @@ def test_leakage_assert(column: str) -> None:
 def test_text_features_cover_mmlu_subjects() -> None:
     """All 57 subjects have a category and a row records it."""
     assert len(CATEGORY_OF) == 57
+    assert CATEGORY_OF["anatomy"] == "other"  # health subject in the source grouping
     row = text_row({"question": "Is 2 + 2 = 4?", "choices": ["a", "b"], "dataset": "mmlu",
                     "subject": "virology"})
     assert (row["category_other"], row["dataset_mmlu"], row["n_choices"]) == (1.0, 1.0, 2)

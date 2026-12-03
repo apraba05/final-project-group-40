@@ -19,7 +19,7 @@ DATASETS = ["gsm8k", "mmlu", "commonsense_qa"]
 
 # Subject grouping from the MMLU paper's repository (hendrycks/test, categories.py).
 MMLU_SUBJECTS = {
-    "stem": """abstract_algebra anatomy astronomy college_biology college_chemistry
+    "stem": """abstract_algebra astronomy college_biology college_chemistry
         college_computer_science college_mathematics college_physics computer_security
         conceptual_physics electrical_engineering elementary_mathematics high_school_biology
         high_school_chemistry high_school_computer_science high_school_mathematics
@@ -31,7 +31,7 @@ MMLU_SUBJECTS = {
         high_school_macroeconomics high_school_microeconomics high_school_psychology
         human_sexuality professional_psychology public_relations security_studies sociology
         us_foreign_policy""",
-    "other": """business_ethics clinical_knowledge college_medicine global_facts human_aging
+    "other": """anatomy business_ethics clinical_knowledge college_medicine global_facts human_aging
         management marketing medical_genetics miscellaneous nutrition professional_accounting
         professional_medicine virology""",
 }
