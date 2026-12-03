@@ -1,0 +1,25 @@
+{
+  "final": false,
+  "labels": "labels",
+  "git_commit": "fc7edce43a746e2dea4341f7ae16dae8778eec67",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "os": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.3",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "sentence-transformers": "6.3.0",
+    "torch": "2.14.0",
+    "matplotlib": "3.11.2"
+  },
+  "split_seed": 42,
+  "repeat_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+}

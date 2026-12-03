@@ -1,0 +1,13 @@
+feature_set,model,split,auroc,brier,params
+text,logreg,val,0.7079337522045855,0.19194990836288253,"{""C"": 0.0003}"
+text,tree,val,0.7106274801587301,0.17834323664294938,"{""max_depth"": 3, ""min_samples_leaf"": 5}"
+text_no_dataset,logreg,val,0.6396536044973545,0.19589363238933738,"{""C"": 0.3}"
+text_no_dataset,tree,val,0.6434151785714286,0.19157828951242326,"{""max_depth"": 4, ""min_samples_leaf"": 5}"
+embeddings,logreg,val,0.6856261022927688,0.18202559099565,"{""C"": 0.001}"
+embeddings,tree,val,0.6458746693121693,0.18822476431485663,"{""max_depth"": 3, ""min_samples_leaf"": 5}"
+text+embeddings,logreg,val,0.6903521825396824,0.1808203403622291,"{""C"": 0.001}"
+text+embeddings,tree,val,0.6892361111111112,0.1801039208589934,"{""max_depth"": 2, ""min_samples_leaf"": 5}"
+confidence,logreg,val,0.7545056216931216,0.17134619668034892,"{""C"": 3.0}"
+confidence,tree,val,0.7601617614638447,0.17126946092070133,"{""max_depth"": 6, ""min_samples_leaf"": 20}"
+all,logreg,val,0.7337274029982364,0.1702463495721037,"{""C"": 0.003}"
+all,tree,val,0.753913139329806,0.16788031295843248,"{""max_depth"": 3, ""min_samples_leaf"": 50}"
