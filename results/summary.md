@@ -37,17 +37,17 @@ Validation only. Test and cross-domain sets have not been scored.
 
 | feature_set | model | auroc | brier | mode | accuracy | cost | share_small | area | gain_over_random | above_random_interval | passes_vs_mean | passes | cost_net | area_net | passes_net |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| text | logreg | 0.708 | 0.192 | pre-router | 0.735 | 0.588 | 0.885 | 0.002 | 0.000 | False | True | False | 0.588 | 0.002 | False |
+| text | logreg | 0.707 | 0.192 | pre-router | 0.735 | 0.588 | 0.885 | 0.002 | 0.000 | False | True | False | 0.588 | 0.002 | False |
 | text | tree | 0.711 | 0.178 | pre-router | 0.757 | 0.717 | 0.557 | -0.007 | -0.003 | False | False | False | 0.717 | -0.007 | False |
 | text_no_dataset | logreg | 0.640 | 0.196 | pre-router | 0.735 | 0.629 | 0.800 | 0.015 | -0.008 | False | False | False | 0.629 | 0.015 | False |
 | text_no_dataset | tree | 0.643 | 0.192 | pre-router | 0.737 | 0.579 | 0.883 | 0.031 | 0.004 | False | True | False | 0.579 | 0.031 | False |
 | embeddings | logreg | 0.686 | 0.182 | pre-router | 0.735 | 0.582 | 0.848 | 0.026 | 0.002 | False | True | False | 0.594 | -0.001 | False |
 | embeddings | tree | 0.646 | 0.188 | pre-router | 0.735 | 0.540 | 0.937 | -0.013 | 0.010 | True | True | True | 0.553 | -0.040 | False |
-| text+embeddings | logreg | 0.690 | 0.181 | pre-router | 0.735 | 0.591 | 0.845 | 0.009 | -0.000 | False | False | False | 0.603 | -0.018 | False |
+| text+embeddings | logreg | 0.690 | 0.182 | pre-router | 0.735 | 0.586 | 0.855 | 0.009 | 0.001 | False | True | False | 0.598 | -0.018 | False |
 | text+embeddings | tree | 0.689 | 0.180 | pre-router | 0.757 | 0.715 | 0.500 | 0.036 | -0.003 | False | False | False | 0.727 | 0.009 | False |
 | confidence | logreg | 0.755 | 0.171 | cascade | 0.735 | 0.607 | 0.898 | -0.085 | -0.003 | False | False | False | 0.607 | -0.085 | False |
 | confidence | tree | 0.760 | 0.171 | cascade | 0.737 | 0.643 | 0.885 | -0.143 | -0.009 | False | False | False | 0.643 | -0.143 | False |
-| all | logreg | 0.734 | 0.170 | cascade | 0.735 | 0.614 | 0.898 | -0.182 | -0.005 | False | False | False | 0.626 | -0.197 | False |
+| all | logreg | 0.734 | 0.170 | cascade | 0.735 | 0.598 | 0.915 | -0.180 | -0.001 | False | False | False | 0.610 | -0.195 | False |
 | all | tree | 0.754 | 0.168 | cascade | 0.747 | 0.647 | 0.835 | -0.069 | 0.001 | False | False | False | 0.659 | -0.089 | False |
 
 ## Main routers: every cost model, gross and net
@@ -63,7 +63,7 @@ Validation only. Test and cross-domain sets have not been scored.
 | text+embeddings | tree | pre-router | 10x | val | gross | 0.757 | 0.467 | 0.500 | -0.002 | False | False | False | nan | nan |
 | text+embeddings | tree | pre-router | 10x | val | net | 0.757 | 0.469 | 0.500 | -0.002 | False | False | False | nan | nan |
 | text+embeddings | tree | pre-router | gpu | val | gross | 0.757 | 0.820 | 0.500 | 0.028 | True | False | False | nan | nan |
-| text+embeddings | tree | pre-router | gpu | val | net | 0.757 | 0.830 | 0.500 | 0.023 | True | False | False | nan | nan |
+| text+embeddings | tree | pre-router | gpu | val | net | 0.757 | 0.827 | 0.500 | 0.025 | True | False | False | nan | nan |
 | all | tree | cascade | real | val | gross | 0.747 | 0.647 | 0.835 | 0.001 | False | False | False | nan | nan |
 | all | tree | cascade | real | val | net | 0.747 | 0.659 | 0.835 | -0.002 | False | False | False | nan | nan |
 | all | tree | cascade | 2x | val | gross | 0.747 | 0.647 | 0.835 | 0.001 | False | False | False | nan | nan |
@@ -73,45 +73,62 @@ Validation only. Test and cross-domain sets have not been scored.
 | all | tree | cascade | 10x | val | gross | 0.747 | 0.236 | 0.835 | 0.013 | False | True | False | nan | nan |
 | all | tree | cascade | 10x | val | net | 0.747 | 0.238 | 0.835 | 0.012 | True | True | True | nan | nan |
 | all | tree | cascade | gpu | val | gross | 0.747 | 0.839 | 0.835 | 0.009 | False | False | False | nan | nan |
-| all | tree | cascade | gpu | val | net | 0.747 | 0.849 | 0.835 | 0.004 | False | False | False | nan | nan |
+| all | tree | cascade | gpu | val | net | 0.747 | 0.846 | 0.835 | 0.005 | False | False | False | nan | nan |
 
 ## Router overhead on CPU, batch size 1 (ms)
 
 | feature_set | model | median_features_ms | median_embedding_ms | median_predict_ms | median_total_ms | p95_total_ms | classifier_negligible |
 |---|---|---|---|---|---|---|---|
-| text | logreg | 0.226 | 0.000 | 1.021 | 1.263 | 1.750 | False |
-| text | tree | 0.122 | 0.000 | 0.258 | 0.388 | 0.626 | True |
-| text_no_dataset | logreg | 0.063 | 0.000 | 0.498 | 0.566 | 1.004 | True |
-| text_no_dataset | tree | 0.062 | 0.000 | 0.192 | 0.255 | 0.463 | True |
-| embeddings | logreg | 0.034 | 16.200 | 0.464 | 16.811 | 34.287 | True |
-| embeddings | tree | 0.031 | 16.200 | 0.186 | 16.477 | 33.972 | True |
-| text+embeddings | logreg | 0.118 | 16.200 | 0.450 | 16.904 | 34.497 | True |
-| text+embeddings | tree | 0.111 | 16.200 | 0.179 | 16.556 | 34.218 | True |
-| confidence | logreg | 0.034 | 0.000 | 0.435 | 0.470 | 0.765 | True |
-| confidence | tree | 0.034 | 0.000 | 0.175 | 0.209 | 0.334 | True |
-| all | logreg | 0.122 | 16.200 | 0.434 | 16.862 | 34.509 | True |
-| all | tree | 0.120 | 16.200 | 0.171 | 16.578 | 34.276 | True |
+| text | logreg | 0.128 | 0.000 | 0.617 | 0.758 | 1.111 | True |
+| text | tree | 0.076 | 0.000 | 0.171 | 0.253 | 0.418 | True |
+| text_no_dataset | logreg | 0.042 | 0.000 | 0.342 | 0.396 | 0.730 | True |
+| text_no_dataset | tree | 0.042 | 0.000 | 0.131 | 0.188 | 0.347 | True |
+| embeddings | logreg | 0.023 | 11.420 | 0.316 | 11.805 | 28.768 | True |
+| embeddings | tree | 0.021 | 11.420 | 0.129 | 11.599 | 28.531 | True |
+| text+embeddings | logreg | 0.071 | 11.420 | 0.325 | 11.912 | 29.091 | True |
+| text+embeddings | tree | 0.073 | 11.420 | 0.129 | 11.670 | 28.747 | True |
+| confidence | logreg | 0.023 | 0.000 | 0.320 | 0.342 | 0.556 | True |
+| confidence | tree | 0.024 | 0.000 | 0.128 | 0.152 | 0.228 | True |
+| all | logreg | 0.076 | 11.420 | 0.311 | 11.870 | 28.939 | True |
+| all | tree | 0.076 | 11.420 | 0.126 | 11.673 | 28.715 | True |
 
 ## Expected end-to-end latency (ms per question)
 
 | mode | split | router_ms | always_large_ms |
 |---|---|---|---|
-| pre-router | val | 1322.649 | 1593.475 |
-| cascade | val | 1353.256 | 1593.475 |
+| pre-router | val | 1317.762 | 1593.475 |
+| cascade | val | 1348.351 | 1593.475 |
 
 ## Mean and std over split seeds 0-4 (real prices, gross)
 
 | feature_set | model | mode | split | auroc_mean | auroc_std | accuracy_mean | accuracy_std | cost_mean | cost_std | share_small_mean | share_small_std | area_mean | area_std | gain_over_random_mean | gain_over_random_std |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| text | logreg | pre-router | val | 0.703 | 0.007 | 0.735 | 0.009 | 0.595 | 0.045 | 0.858 | 0.084 | 0.039 | 0.029 | -0.001 | 0.001 |
+| text | logreg | pre-router | val | 0.702 | 0.007 | 0.735 | 0.009 | 0.594 | 0.045 | 0.859 | 0.084 | 0.039 | 0.029 | -0.001 | 0.001 |
 | text | tree | pre-router | val | 0.686 | 0.014 | 0.736 | 0.011 | 0.615 | 0.056 | 0.829 | 0.097 | 0.028 | 0.026 | -0.003 | 0.002 |
 | text_no_dataset | logreg | pre-router | val | 0.600 | 0.004 | 0.735 | 0.009 | 0.597 | 0.046 | 0.853 | 0.084 | 0.033 | 0.044 | -0.001 | 0.002 |
 | text_no_dataset | tree | pre-router | val | 0.630 | 0.011 | 0.748 | 0.023 | 0.618 | 0.084 | 0.772 | 0.221 | 0.044 | 0.034 | 0.008 | 0.006 |
 | embeddings | logreg | pre-router | val | 0.687 | 0.014 | 0.735 | 0.009 | 0.586 | 0.049 | 0.841 | 0.123 | 0.060 | 0.033 | 0.001 | 0.004 |
 | embeddings | tree | pre-router | val | 0.635 | 0.015 | 0.750 | 0.025 | 0.644 | 0.112 | 0.705 | 0.258 | 0.024 | 0.015 | 0.004 | 0.007 |
-| text+embeddings | logreg | pre-router | val | 0.694 | 0.012 | 0.735 | 0.009 | 0.586 | 0.042 | 0.852 | 0.100 | 0.053 | 0.033 | 0.001 | 0.002 |
+| text+embeddings | logreg | pre-router | val | 0.694 | 0.011 | 0.735 | 0.009 | 0.586 | 0.042 | 0.852 | 0.099 | 0.054 | 0.033 | 0.001 | 0.002 |
 | text+embeddings | tree | pre-router | val | 0.680 | 0.007 | 0.737 | 0.011 | 0.584 | 0.048 | 0.878 | 0.087 | 0.065 | 0.037 | 0.004 | 0.009 |
 | confidence | logreg | cascade | val | 0.743 | 0.016 | 0.735 | 0.009 | 0.570 | 0.032 | 0.949 | 0.030 | -0.000 | 0.069 | 0.004 | 0.003 |
 | confidence | tree | cascade | val | 0.750 | 0.008 | 0.742 | 0.014 | 0.610 | 0.058 | 0.906 | 0.058 | -0.022 | 0.027 | 0.003 | 0.004 |
-| all | logreg | cascade | val | 0.735 | 0.007 | 0.735 | 0.009 | 0.647 | 0.079 | 0.874 | 0.079 | -0.154 | 0.051 | -0.012 | 0.009 |
+| all | logreg | cascade | val | 0.735 | 0.007 | 0.735 | 0.009 | 0.646 | 0.078 | 0.874 | 0.078 | -0.154 | 0.051 | -0.012 | 0.009 |
 | all | tree | cascade | val | 0.734 | 0.018 | 0.743 | 0.016 | 0.637 | 0.084 | 0.875 | 0.088 | -0.058 | 0.051 | -0.001 | 0.010 |
+
+## Pass or fail per model and price ratio (val)
+
+| feature_set | model | real gross | real net | 2x gross | 2x net | 5x gross | 5x net | 10x gross | 10x net | gpu gross | gpu net |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| all | tree | fail | fail | fail | fail | fail | fail | fail | pass | fail | fail |
+| confidence | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| confidence | tree | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| embeddings | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| embeddings | tree | pass | fail | pass | fail | pass | pass | pass | pass | fail | fail |
+| text | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| text | tree | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| text+embeddings | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| text+embeddings | tree | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| text_no_dataset | logreg | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
+| text_no_dataset | tree | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail |
