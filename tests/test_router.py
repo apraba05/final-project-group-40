@@ -94,6 +94,13 @@ def test_threshold_and_perfect_router() -> None:
     assert np.isnan(break_even_overhead(q, point))  # already above the 0.60 cost limit
 
 
+def test_random_interval_does_not_depend_on_the_seed() -> None:
+    """The verdict must not change with the random seed."""
+    q = Questions(np.repeat([1, 1, 0, 0], 150), np.repeat([1, 0, 1, 0], [250, 150, 150, 50]),
+                  np.full(600, 0.5), np.ones(600))
+    assert len({random_interval(q, 0.6, seed=seed) for seed in range(5)}) == 1
+
+
 def test_beating_random_needs_the_interval() -> None:
     """A point barely above random's mean beats the mean but does not pass."""
     q = Questions(np.repeat([1, 0], [180, 20]), np.ones(200), np.full(200, 0.5), np.ones(200))
