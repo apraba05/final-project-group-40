@@ -1,0 +1,43 @@
+{
+  "run_date": "2026-12-03",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3060",
+    "memory_gib": 12,
+    "compute_capability": "8.6"
+  },
+  "driver_version": "621.40",
+  "cuda": {
+    "driver_supports": "13.5",
+    "torch_built_with": "13.0"
+  },
+  "versions": {
+    "python": "3.11.18",
+    "vllm": "0.34.0",
+    "torch": "2.14.0",
+    "transformers": "5.22.2"
+  },
+  "os": "Ubuntu 24.04.5 LTS on WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2), Windows 10 Pro 22H2 host",
+  "models": {
+    "small": "Qwen/Qwen2.5-1.5B-Instruct",
+    "large": "Qwen/Qwen2.5-7B-Instruct-AWQ"
+  },
+  "labelling": {
+    "small": {
+      "questions": 4221,
+      "start": "2026-12-03 00:29:47",
+      "end": "2026-12-03 00:33:37",
+      "wall_clock_s": 230
+    },
+    "large": {
+      "questions": 4221,
+      "start": "2026-12-03 00:33:44",
+      "end": "2026-12-03 00:45:16",
+      "wall_clock_s": 692
+    }
+  },
+  "latency_benchmark_wall_clock_s": {
+    "small": 215,
+    "large": 278
+  },
+  "notes": "Wall-clock times include model loading; both models were already downloaded by the pilot run."
+}
