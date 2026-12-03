@@ -1,7 +1,7 @@
 {
   "final": false,
   "labels": "labels",
-  "git_commit": "08a8296a86c47e5723539c41938d4f90e41c522f",
+  "git_commit": "5a1d6e47998e8bc62be4f6538196e24cc7e07c49",
   "cpu": "Intel(R) Core(TM) Ultra 7 155H",
   "os": "Windows-11-10.0.26200-SP0",
   "python": "3.12.3",

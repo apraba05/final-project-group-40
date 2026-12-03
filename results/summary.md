@@ -3,6 +3,7 @@
 Validation only. Test and cross-domain sets have not been scored.
 
 - Embeddings: sentence-transformers/all-MiniLM-L6-v2. Its cost uses the `router_embedding` price in config/prices.yaml (a different model) as a stand-in.
+- MiniLM reads at most 256 tokens; longer inputs (about 8% of MMLU) are cut off, which can drop their answer options from the embedding.
 - GPU cost and latency use per-dataset median latencies; per-query times are not available.
 - Split seeds 0-4 reshuffle train and val only; the main test set stays fixed.
 - The 2x price ratio equals the real prices.
@@ -63,7 +64,7 @@ Validation only. Test and cross-domain sets have not been scored.
 | text+embeddings | tree | pre-router | 10x | val | gross | 0.757 | 0.467 | 0.500 | -0.002 | False | False | False | nan | nan |
 | text+embeddings | tree | pre-router | 10x | val | net | 0.757 | 0.469 | 0.500 | -0.002 | False | False | False | nan | nan |
 | text+embeddings | tree | pre-router | gpu | val | gross | 0.757 | 0.820 | 0.500 | 0.028 | True | False | False | nan | nan |
-| text+embeddings | tree | pre-router | gpu | val | net | 0.757 | 0.827 | 0.500 | 0.025 | True | False | False | nan | nan |
+| text+embeddings | tree | pre-router | gpu | val | net | 0.757 | 0.836 | 0.500 | 0.020 | True | False | False | nan | nan |
 | all | tree | cascade | real | val | gross | 0.747 | 0.647 | 0.835 | 0.001 | False | False | False | nan | nan |
 | all | tree | cascade | real | val | net | 0.747 | 0.659 | 0.835 | -0.002 | False | False | False | nan | nan |
 | all | tree | cascade | 2x | val | gross | 0.747 | 0.647 | 0.835 | 0.001 | False | False | False | nan | nan |
@@ -73,31 +74,31 @@ Validation only. Test and cross-domain sets have not been scored.
 | all | tree | cascade | 10x | val | gross | 0.747 | 0.236 | 0.835 | 0.013 | False | True | False | nan | nan |
 | all | tree | cascade | 10x | val | net | 0.747 | 0.238 | 0.835 | 0.012 | True | True | True | nan | nan |
 | all | tree | cascade | gpu | val | gross | 0.747 | 0.839 | 0.835 | 0.009 | False | False | False | nan | nan |
-| all | tree | cascade | gpu | val | net | 0.747 | 0.846 | 0.835 | 0.005 | False | False | False | nan | nan |
+| all | tree | cascade | gpu | val | net | 0.747 | 0.855 | 0.835 | 0.001 | False | False | False | nan | nan |
 
 ## Router overhead on CPU, batch size 1 (ms)
 
 | feature_set | model | median_features_ms | median_embedding_ms | median_predict_ms | median_total_ms | p95_total_ms | classifier_negligible |
 |---|---|---|---|---|---|---|---|
-| text | logreg | 0.128 | 0.000 | 0.617 | 0.758 | 1.111 | True |
-| text | tree | 0.076 | 0.000 | 0.171 | 0.253 | 0.418 | True |
-| text_no_dataset | logreg | 0.042 | 0.000 | 0.342 | 0.396 | 0.730 | True |
-| text_no_dataset | tree | 0.042 | 0.000 | 0.131 | 0.188 | 0.347 | True |
-| embeddings | logreg | 0.023 | 11.420 | 0.316 | 11.805 | 28.768 | True |
-| embeddings | tree | 0.021 | 11.420 | 0.129 | 11.599 | 28.531 | True |
-| text+embeddings | logreg | 0.071 | 11.420 | 0.325 | 11.912 | 29.091 | True |
-| text+embeddings | tree | 0.073 | 11.420 | 0.129 | 11.670 | 28.747 | True |
-| confidence | logreg | 0.023 | 0.000 | 0.320 | 0.342 | 0.556 | True |
-| confidence | tree | 0.024 | 0.000 | 0.128 | 0.152 | 0.228 | True |
-| all | logreg | 0.076 | 11.420 | 0.311 | 11.870 | 28.939 | True |
-| all | tree | 0.076 | 11.420 | 0.126 | 11.673 | 28.715 | True |
+| text | logreg | 0.185 | 0.000 | 0.942 | 1.134 | 1.724 | True |
+| text | tree | 0.120 | 0.000 | 0.290 | 0.417 | 0.731 | True |
+| text_no_dataset | logreg | 0.071 | 0.000 | 0.602 | 0.692 | 1.070 | True |
+| text_no_dataset | tree | 0.072 | 0.000 | 0.239 | 0.312 | 0.514 | True |
+| embeddings | logreg | 0.040 | 25.178 | 0.590 | 25.909 | 61.048 | True |
+| embeddings | tree | 0.040 | 25.178 | 0.242 | 25.501 | 60.663 | True |
+| text+embeddings | logreg | 0.116 | 25.178 | 0.570 | 26.085 | 61.179 | True |
+| text+embeddings | tree | 0.117 | 25.178 | 0.231 | 25.537 | 60.704 | True |
+| confidence | logreg | 0.040 | 0.000 | 0.552 | 0.593 | 0.881 | True |
+| confidence | tree | 0.039 | 0.000 | 0.224 | 0.265 | 0.392 | True |
+| all | logreg | 0.121 | 25.178 | 0.562 | 25.964 | 61.298 | True |
+| all | tree | 0.125 | 25.178 | 0.229 | 25.631 | 61.007 | True |
 
 ## Expected end-to-end latency (ms per question)
 
-| mode | split | router_ms | always_large_ms |
-|---|---|---|---|
-| pre-router | val | 1317.762 | 1593.475 |
-| cascade | val | 1348.351 | 1593.475 |
+| mode | feature_set | model | split | router_overhead_ms | end_to_end_ms | always_large_ms |
+|---|---|---|---|---|---|---|
+| pre-router | text+embeddings | tree | val | 25.537 | 1331.630 | 1593.475 |
+| cascade | all | tree | val | 25.631 | 1362.309 | 1593.475 |
 
 ## Mean and std over split seeds 0-4 (real prices, gross)
 
