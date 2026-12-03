@@ -29,7 +29,7 @@ def draw_curves(axis, q: Questions, routers: dict[str, pd.DataFrame]) -> None:
     low = q.small_cost.mean()
     grid = np.linspace(low, 1.0, 40)
     axis.plot(grid, 100 * random_expected(q, grid), color="grey", label="random (mean, 95% interval)")
-    band = np.array([random_interval(q, c, draws=300) for c in grid])
+    band = np.array([random_interval(q, c) for c in grid])
     axis.fill_between(grid, 100 * band[:, 0], 100 * band[:, 1], color="grey", alpha=0.2)
     cost, accuracy = oracle_curve(q)
     axis.plot(np.append(cost, 1.0), 100 * np.append(accuracy, accuracy[-1]), color="black",
