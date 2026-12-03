@@ -1,16 +1,20 @@
 """Classifiers that estimate P(small model correct), tuned on validation only."""
 
+from itertools import product
+
 import numpy as np
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier
 
 from router.features import FEATURE_SETS
 from router.cost import CASCADE, PRE
 
 C_GRID = [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0]
+TREE_GRID = {"max_depth": [2, 3, 4, 6, 8], "min_samples_leaf": [5, 20, 50]}
 
 
 def logistic_candidates() -> list[tuple[dict, object]]:
@@ -19,7 +23,13 @@ def logistic_candidates() -> list[tuple[dict, object]]:
             for c in C_GRID]
 
 
-CANDIDATES = {"logreg": logistic_candidates}
+def tree_candidates() -> list[tuple[dict, object]]:
+    """Decision trees over the depth and leaf-size grid."""
+    settings = [dict(zip(TREE_GRID, values)) for values in product(*TREE_GRID.values())]
+    return [(s, DecisionTreeClassifier(random_state=42, **s)) for s in settings]
+
+
+CANDIDATES = {"logreg": logistic_candidates, "tree": tree_candidates}
 
 
 def feature_mode(feature_set: str) -> str:
