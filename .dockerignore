@@ -1,0 +1,16 @@
+# Send only what the evaluation needs; everything else (the venv, git history,
+# logs, model weights, caches and local tool files) stays out of the image.
+*
+!Makefile
+!pytest.ini
+!requirements.txt
+!config/
+!data/
+!labels/
+!labelling/
+!router/
+!results/
+!figures/
+!tests/
+**/__pycache__
+**/.pytest_cache
