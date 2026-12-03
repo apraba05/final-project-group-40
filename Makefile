@@ -1,6 +1,23 @@
 PYTHON := .venv/bin/python
 
-.PHONY: setup questions pilot label-pilot label latency summary test submission
+.PHONY: setup questions pilot label-pilot label latency summary test submission splits features router router-final
+
+# Router and evaluation (CPU only). Override LABELS to point at another labels directory.
+LABELS := labels
+
+splits:
+	$(PYTHON) -m router.splits --labels $(LABELS)
+
+features:
+	$(PYTHON) -m router.features
+
+# Validation results only; the test sets are not scored.
+router:
+	$(PYTHON) -m router.run --labels $(LABELS)
+
+# Scores the test sets. Run once, after both of us agree the setup is frozen.
+router-final:
+	$(PYTHON) -m router.run --labels $(LABELS) --final
 
 # Create the virtual environment and install the pinned dependencies.
 setup:
