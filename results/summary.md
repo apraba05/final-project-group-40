@@ -5,6 +5,7 @@ Validation only. Test and cross-domain sets have not been scored.
 - Embeddings: sentence-transformers/all-MiniLM-L6-v2. Its cost uses the `router_embedding` price in config/prices.yaml (a different model) as a stand-in.
 - MiniLM reads at most 256 tokens; longer inputs (about 8% of MMLU) are cut off, which can drop their answer options from the embedding.
 - GPU cost and latency use per-dataset median latencies; per-query times are not available.
+- Router overhead is timed once and then read from results/overhead_saved.csv, so GPU-time costs repeat exactly; delete that file to time again.
 - Split seeds 0-4 reshuffle train and val only; the main test set stays fixed.
 - The 2x price ratio equals the real prices.
 - `passes` needs 90% of large accuracy, cost <= 0.60 and accuracy above random's 95% interval; `passes_vs_mean` only asks to beat random's mean.
