@@ -5,7 +5,8 @@ import pandas as pd
 import pytest
 
 from router.cost import CASCADE, PRE, normalised_costs, routed_cost
-from router.features import CATEGORY_OF, check_no_leakage, text_row
+from router.features import (CATEGORY_OF, build_matrix, build_text_features, check_no_leakage,
+                             text_row)
 from router.overhead import expected_latency_ms
 from router.routing import (Questions, baselines, break_even_overhead, curve, normalised_area,
                             operating_point, pick_threshold, random_expected, random_interval,
@@ -145,6 +146,41 @@ def test_reseeding_keeps_test_locked() -> None:
     base, other = assign_splits(frame), reseed_splits(frame, 1)
     assert ((base == "test") == (other == "test")).all()
     assert (base != other).any()
+
+
+def question_frame() -> pd.DataFrame:
+    """Two questions, indexed by qid."""
+    return pd.DataFrame({"dataset": ["gsm8k", "mmlu"], "subject": [None, "virology"],
+                         "question": ["What is 2 + 3?", "Which is a virus?"],
+                         "choices": [None, ["a", "b"]]}, index=pd.Index(["a1", "b2"], name="qid"))
+
+
+def test_text_features_are_cached_by_qid(tmp_path) -> None:
+    """Cached rows are read back and only unseen qids are computed."""
+    path, frame = tmp_path / "text.parquet", question_frame()
+    build_text_features(frame.iloc[:1], path)
+    cached = pd.read_parquet(path)
+    cached.loc["a1", "char_len"] = -1  # marks the row as coming from the cache
+    cached.to_parquet(path)
+    table = build_text_features(frame, path)
+    assert list(table["char_len"]) == [-1, len("Which is a virus?")]
+    assert list(table.columns) == list(text_row(frame.iloc[0].to_dict()))
+
+
+def test_text_cache_from_other_code_is_rebuilt(tmp_path) -> None:
+    """A cache written by a different feature definition is not trusted."""
+    path, frame = tmp_path / "text.parquet", question_frame()
+    build_text_features(frame, path)
+    pd.read_parquet(path).assign(version="old", char_len=-1).to_parquet(path)
+    assert (build_text_features(frame, path)["char_len"] > 0).all()
+
+
+@pytest.mark.parametrize("name", ["text", "text_no_dataset"])
+def test_cached_features_build_the_same_matrix(tmp_path, name: str) -> None:
+    """Using the cache changes nothing the models see."""
+    frame = question_frame()
+    cached = build_text_features(frame, tmp_path / "text.parquet")
+    assert np.array_equal(build_matrix(frame, None, name, cached), build_matrix(frame, None, name))
 
 
 def test_test_sets_need_final() -> None:

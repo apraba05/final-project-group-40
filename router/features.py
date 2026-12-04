@@ -1,6 +1,8 @@
 """Build router features: question text, MiniLM embeddings and small-model confidence."""
 
 import argparse
+import hashlib
+import inspect
 import re
 from pathlib import Path
 
@@ -12,6 +14,7 @@ from router.data import ROOT
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDINGS_PATH = ROOT / "data" / "embeddings.parquet"
+TEXT_PATH = ROOT / "data" / "text_features.parquet"
 QUESTION_COLUMNS = ["dataset", "subject", "question", "choices"]
 CONFIDENCE_COLUMNS = ["small_avg_logprob", "small_min_logprob",
                       "small_completion_tokens", "small_parse_ok"]
@@ -108,7 +111,35 @@ def build_embeddings(frame: pd.DataFrame, path: Path = EMBEDDINGS_PATH) -> pd.Da
     return cached.loc[frame.index]
 
 
-def feature_block(frame: pd.DataFrame, embeddings: pd.DataFrame | None, block: str) -> pd.DataFrame:
+def text_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """Text features for every question, indexed like the frame."""
+    rows = frame[QUESTION_COLUMNS].to_dict("records")
+    return pd.DataFrame([text_row(row) for row in rows], index=frame.index)
+
+
+def text_version() -> str:
+    """A fingerprint of the text feature definitions, to spot an outdated cache."""
+    source = "".join([inspect.getsource(length_row), inspect.getsource(text_row),
+                      repr(DATASETS), repr(MMLU_SUBJECTS)])
+    return hashlib.sha256(source.encode()).hexdigest()[:12]
+
+
+def build_text_features(frame: pd.DataFrame, path: Path = TEXT_PATH) -> pd.DataFrame:
+    """Return text features by qid, computing only what is not cached."""
+    version = text_version()
+    cached = pd.read_parquet(path) if path.exists() else None
+    if cached is not None and not (cached["version"] == version).all():
+        cached = None
+    missing = frame if cached is None else frame[~frame.index.isin(cached.index)]
+    if len(missing):
+        new = text_table(missing).assign(version=version)
+        cached = new if cached is None else pd.concat([cached, new])
+        cached.rename_axis("qid").to_parquet(path)
+    return cached.loc[frame.index].drop(columns="version")
+
+
+def feature_block(frame: pd.DataFrame, embeddings: pd.DataFrame | None, block: str,
+                  text: pd.DataFrame | None = None) -> pd.DataFrame:
     """Build one block of features, reading only the columns that block is allowed."""
     if block == "confidence":
         check_no_leakage(CONFIDENCE_COLUMNS)
@@ -116,24 +147,25 @@ def feature_block(frame: pd.DataFrame, embeddings: pd.DataFrame | None, block: s
         return frame[CONFIDENCE_COLUMNS].astype(float).fillna(0.0)
     if block == "embeddings":
         return embeddings.loc[frame.index].drop(columns="n_tokens")
-    rows = frame[QUESTION_COLUMNS].to_dict("records")
-    make = length_row if block == "lengths" else None
-    values = [make(row["question"]) if make else text_row(row) for row in rows]
-    return pd.DataFrame(values, index=frame.index)
+    table = text_table(frame) if text is None else text.loc[frame.index]
+    return table[list(length_row(""))] if block == "lengths" else table
 
 
-def build_matrix(frame: pd.DataFrame, embeddings: pd.DataFrame | None, name: str) -> np.ndarray:
+def build_matrix(frame: pd.DataFrame, embeddings: pd.DataFrame | None, name: str,
+                 text: pd.DataFrame | None = None) -> np.ndarray:
     """Stack a feature set's blocks into a numeric matrix, one row per question."""
-    table = pd.concat([feature_block(frame, embeddings, b) for b in FEATURE_SETS[name]], axis=1)
+    table = pd.concat([feature_block(frame, embeddings, b, text) for b in FEATURE_SETS[name]], axis=1)
     check_no_leakage(list(table.columns))
     return table.to_numpy(dtype=float)
 
 
 def main() -> None:
-    """Compute and cache the embeddings for every question."""
+    """Compute and cache the text features and embeddings for every question."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
     questions = pd.read_parquet(ROOT / "data" / "questions.parquet").set_index("qid")
+    text = build_text_features(questions)
+    print(f"{len(text)} questions with text features -> {TEXT_PATH}")
     embeddings = build_embeddings(questions)
     print(f"{len(embeddings)} questions embedded -> {EMBEDDINGS_PATH}")
 
