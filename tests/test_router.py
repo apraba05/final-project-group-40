@@ -7,7 +7,7 @@ import pytest
 from router.cost import CASCADE, PRE, normalised_costs, routed_cost
 from router.features import (CATEGORY_OF, build_matrix, build_text_features, check_no_leakage,
                              text_row)
-from router.overhead import expected_latency_ms
+from router.overhead import expected_latency_ms, load_or_measure_overhead
 from router.routing import (Questions, baselines, break_even_overhead, curve, normalised_area,
                             operating_point, pick_threshold, random_expected, random_interval,
                             success)
@@ -146,6 +146,35 @@ def test_reseeding_keeps_test_locked() -> None:
     base, other = assign_splits(frame), reseed_splits(frame, 1)
     assert ((base == "test") == (other == "test")).all()
     assert (base != other).any()
+
+
+def fake_overhead(ms: float, calls: list) -> object:
+    """Stand in for the timing run, which needs the embedding model and varies by machine."""
+    def measure(frame: pd.DataFrame, models: dict) -> pd.DataFrame:
+        calls.append(ms)
+        return pd.DataFrame([{"feature_set": f, "model": m, "median_total_ms": ms}
+                             for f, m in models])
+    return measure
+
+
+def test_saved_overhead_is_reused(tmp_path) -> None:
+    """Overhead is timed once; later runs cost from the saved file."""
+    path, calls = tmp_path / "overhead.csv", []
+    models = {("text", "tree"): None}
+    first, cpu = load_or_measure_overhead(path, None, models, fake_overhead(1.5, calls))
+    again, saved_cpu = load_or_measure_overhead(path, None, models, fake_overhead(9.0, calls))
+    assert calls == [1.5]
+    assert list(first["median_total_ms"]) == list(again["median_total_ms"]) == [1.5]
+    assert cpu == saved_cpu and "cpu" not in again.columns
+
+
+def test_saved_overhead_must_cover_every_router(tmp_path) -> None:
+    """A saved file that lacks a variant is an error, not a silent re-timing."""
+    path = tmp_path / "overhead.csv"
+    load_or_measure_overhead(path, None, {("text", "tree"): None}, fake_overhead(1.0, []))
+    both = {("text", "tree"): None, ("text", "logreg"): None}
+    with pytest.raises(ValueError, match="delete"):
+        load_or_measure_overhead(path, None, both, fake_overhead(1.0, []))
 
 
 def question_frame() -> pd.DataFrame:
