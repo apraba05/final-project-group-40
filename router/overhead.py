@@ -84,6 +84,20 @@ def measure_overhead(frame: pd.DataFrame, models: dict, queries: int = QUERIES,
     return summary.reset_index()
 
 
+def load_or_measure_overhead(path: Path, frame: pd.DataFrame, models: dict,
+                             measure: Callable = measure_overhead) -> tuple[pd.DataFrame, str]:
+    """The saved overhead table and the CPU it was timed on, timing the routers only if unsaved."""
+    # GPU-time costs include these milliseconds, so timing again would change the results.
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        measure(frame, models).assign(cpu=cpu_name()).to_csv(path, index=False, lineterminator="\n")
+    saved = pd.read_csv(path)
+    missing = set(models) - set(zip(saved["feature_set"], saved["model"]))
+    if missing:
+        raise ValueError(f"{path} has no timing for {sorted(missing)}; delete it to time again")
+    return saved.drop(columns="cpu"), str(saved["cpu"].iloc[0])
+
+
 def expected_latency_ms(frame: pd.DataFrame, to_small: np.ndarray, mode_is_cascade: bool,
                         overhead_ms: float, latency: pd.DataFrame) -> tuple[float, float]:
     """Mean end-to-end latency (router, always-large) using per-dataset median model latency."""

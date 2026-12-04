@@ -17,12 +17,14 @@ from router.failure import errors_by_group, reliability, worst_examples
 from router.features import (EMBEDDING_MODEL, FEATURE_SETS, build_embeddings, build_matrix,
                              build_text_features)
 from router.models import CANDIDATES, auroc, feature_mode, fit_tuned, predict
-from router.overhead import cpu_name, expected_latency_ms, measure_overhead
+from router.overhead import cpu_name, expected_latency_ms, load_or_measure_overhead
 from router.routing import (Questions, baselines, break_even_overhead, curve, normalised_area,
                             operating_point, pick_threshold, success)
 from router.splits import SEED, assign_splits, reseed_splits
 
 REPEAT_SEEDS = range(5)
+# Not named router_*.csv, so `make clean` keeps the timing that GPU-time costs depend on.
+OVERHEAD_FILE = "overhead_saved.csv"
 KEYS = ["feature_set", "model"]
 
 
@@ -275,6 +277,8 @@ def write_summary(context: Context, tables: dict, best: dict, scored: list[str],
         "- MiniLM reads at most 256 tokens; longer inputs (about 8% of MMLU) are cut off, "
         "which can drop their answer options from the embedding.",
         "- GPU cost and latency use per-dataset median latencies; per-query times are not available.",
+        f"- Router overhead is timed once and then read from results/{OVERHEAD_FILE}, so GPU-time "
+        "costs repeat exactly; delete that file to time again.",
         "- Split seeds 0-4 reshuffle train and val only; the main test set stays fixed.",
         "- The 2x price ratio equals the real prices.",
         "- `passes` needs 90% of large accuracy, cost <= 0.60 and accuracy above random's 95% "
@@ -300,13 +304,14 @@ def write_summary(context: Context, tables: dict, best: dict, scored: list[str],
     path.write_text("\n".join(notes), encoding="utf-8")
 
 
-def run_info(final: bool, labels: Path) -> dict:
+def run_info(final: bool, labels: Path, overhead_cpu: str) -> dict:
     """Versions, seeds and hardware, for reproducibility."""
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
                             text=True).stdout.strip()
     packages = ["numpy", "pandas", "scikit-learn", "sentence-transformers", "torch", "matplotlib"]
     return {"final": final, "labels": labels.name, "git_commit": commit or None,
-            "cpu": cpu_name(), "os": platform.platform(), "python": platform.python_version(),
+            "cpu": cpu_name(), "overhead_cpu": overhead_cpu,
+            "os": platform.platform(), "python": platform.python_version(),
             "versions": {p: version(p) for p in packages}, "split_seed": SEED,
             "repeat_seeds": list(REPEAT_SEEDS), "embedding_model": EMBEDDING_MODEL}
 
@@ -322,7 +327,8 @@ def run(labels: Path, results: Path, figure_dir: Path, final: bool) -> None:
     matrices = {name: build_matrix(frame, embeddings, name, text) for name in FEATURE_SETS}
     variants = fit_variants(frame, splits, matrices, scored)
 
-    overhead = measure_overhead(context.subset("val"), {k: v["model"] for k, v in variants.items()})
+    overhead, overhead_cpu = load_or_measure_overhead(
+        results / OVERHEAD_FILE, context.subset("val"), {k: v["model"] for k, v in variants.items()})
     overhead_ms = {(r.feature_set, r.model): r.median_total_ms for r in overhead.itertuples()}
     cost_models = [c for c in COST_MODELS if c != "gpu" or context.latency is not None]
     points = pd.DataFrame([row for key, variant in variants.items() for c in cost_models
@@ -339,8 +345,8 @@ def run(labels: Path, results: Path, figure_dir: Path, final: bool) -> None:
         table.to_csv(results / f"router_{name}.csv", index=False)
     make_figures(context, variants, best, ablation, calibrations, overhead_ms, scored, figure_dir)
     write_summary(context, tables, best, scored, results / "summary.md")
-    (results / "run_info.json").write_text(json.dumps(run_info(final, labels), indent=2),
-                                           encoding="utf-8")
+    (results / "run_info.json").write_text(
+        json.dumps(run_info(final, labels, overhead_cpu), indent=2), encoding="utf-8")
     print((results / "summary.md").read_text(encoding="utf-8").split("## Main routers")[0])
     print(f"main routers: {best}")
 
