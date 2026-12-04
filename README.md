@@ -49,9 +49,12 @@ ones the results were computed from.
 Run time and hardware. The validation pipeline (`make splits features router`)
 took 1 min 41 s natively and 4 min 36 s in Docker, both on an Apple M2 Pro
 (arm64, 16 GB). TODO: time `router-final`, which also scores the two test sets.
-The Docker image is about 2.8 GB. The router-overhead and latency tables in
-`results/summary.md` are timings, so they change from machine to machine; in our
-Docker run every other line of `results/summary.md` matched the committed file.
+The Docker image is about 2.8 GB.
+
+Router overhead is a timing, so it is measured once and saved in
+`results/overhead_saved.csv`. Later runs, in Docker too, read that file, so the
+overhead, latency and GPU-time cost rows repeat. `make clean` keeps it; delete it
+to time the routers again on your own machine.
 
 ## Labelling (GPU)
 
