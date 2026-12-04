@@ -5,6 +5,7 @@ __pycache__/
 
 # Run artefacts
 logs/
+data/text_features.parquet
 
 # Model weights and Hugging Face downloads
 models/

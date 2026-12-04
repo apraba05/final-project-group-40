@@ -14,7 +14,8 @@ from router import figures
 from router.cost import CASCADE, COST_MODELS, PRE, normalised_costs, overhead_cost
 from router.data import ROOT, load_frame, load_latency, load_prices
 from router.failure import errors_by_group, reliability, worst_examples
-from router.features import EMBEDDING_MODEL, FEATURE_SETS, build_embeddings, build_matrix
+from router.features import (EMBEDDING_MODEL, FEATURE_SETS, build_embeddings, build_matrix,
+                             build_text_features)
 from router.models import CANDIDATES, auroc, feature_mode, fit_tuned, predict
 from router.overhead import cpu_name, expected_latency_ms, measure_overhead
 from router.routing import (Questions, baselines, break_even_overhead, curve, normalised_area,
@@ -317,7 +318,8 @@ def run(labels: Path, results: Path, figure_dir: Path, final: bool) -> None:
     splits, scored = assign_splits(frame), eval_splits(final)
     embeddings = build_embeddings(frame)
     context = Context(frame, splits, embeddings, load_prices(), load_latency())
-    matrices = {name: build_matrix(frame, embeddings, name) for name in FEATURE_SETS}
+    text = build_text_features(frame)
+    matrices = {name: build_matrix(frame, embeddings, name, text) for name in FEATURE_SETS}
     variants = fit_variants(frame, splits, matrices, scored)
 
     overhead = measure_overhead(context.subset("val"), {k: v["model"] for k, v in variants.items()})
