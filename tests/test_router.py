@@ -216,3 +216,16 @@ def test_test_sets_need_final() -> None:
     """Without --final only validation is scored."""
     assert eval_splits(False) == ["val"]
     assert "test" in eval_splits(True)
+
+
+def test_escalation_value() -> None:
+    """Moving a dataset to the large model counts answers gained and lost, and its extra cost."""
+    from router.analysis import escalation_value
+
+    frame = token_frame().assign(dataset=["gsm8k", "mmlu"], small_correct=[0, 1],
+                                 large_correct=[1, 0])
+    table = escalation_value(frame, PRICES).set_index("dataset")
+    assert table.loc["gsm8k", ["gained", "lost"]].tolist() == [1, 0]
+    assert table.loc["mmlu", ["gained", "lost"]].tolist() == [0, 1]
+    # After scaling, small costs 0.25 and 0.75 and large 0.5 and 1.5; the extra is spread over both.
+    assert table.loc["gsm8k", "extra_cost"] == pytest.approx(0.125)

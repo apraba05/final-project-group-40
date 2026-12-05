@@ -1,6 +1,6 @@
 PYTHON := .venv/bin/python
 
-.PHONY: setup questions pilot label-pilot label latency summary test submission splits features router router-final eval clean
+.PHONY: setup questions pilot label-pilot label latency summary test submission splits features router router-final analysis eval clean
 
 # Router and evaluation (CPU only). Override LABELS to point at another labels directory.
 LABELS := labels
@@ -18,6 +18,10 @@ router:
 # Scores the test sets. Run once, after both of us agree the setup is frozen.
 router-final:
 	$(PYTHON) -m router.run --labels $(LABELS) --final
+
+# Validation numbers quoted in the report that router-final does not write out.
+analysis:
+	$(PYTHON) -m router.analysis --labels $(LABELS)
 
 # The whole evaluation from the committed labels: no GPU and no LLM calls.
 # Setup is skipped when .venv already exists, so this also works offline (e.g. in Docker).
