@@ -1,11 +1,11 @@
 {
-  "final": false,
+  "final": true,
   "labels": "labels",
-  "git_commit": "1776ccf68b46c6faaa8bb8ef2a6780782e70720c",
-  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "git_commit": "909771b7367b0bd9d0912dd16f84d247c5985a5f",
+  "cpu": "arm",
   "overhead_cpu": "Intel(R) Core(TM) Ultra 7 155H",
-  "os": "Windows-11-10.0.26200-SP0",
-  "python": "3.12.3",
+  "os": "macOS-27.2-arm64-arm-64bit",
+  "python": "3.11.18",
   "versions": {
     "numpy": "2.3.5",
     "pandas": "3.1.2",
