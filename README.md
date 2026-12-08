@@ -34,6 +34,12 @@ To rerun only the validation results, use `make splits features router`.
 does not hold: within-dataset AUROC, the value of sending a whole dataset to the
 large model, and GSM8K accuracy by fifth of small-model confidence.
 
+`make demo` shows the main pre-router at work on validation: one question for
+each routing outcome, the outcome counts, and the router against random routing
+at the same cost. `make demo Q="your question"` routes a new question, and
+`CHOICES="A|B|C|D"` makes it multiple choice. It takes about 7 s and never reads
+the test sets.
+
 With Docker, the image installs `requirements.txt` (CPU-only torch) and downloads
 the embedding model at build time, so the run itself works offline:
 
