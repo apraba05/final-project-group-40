@@ -1,6 +1,6 @@
 PYTHON := .venv/bin/python
 
-.PHONY: setup questions pilot label-pilot label latency summary test submission splits features router router-final analysis eval clean
+.PHONY: setup questions pilot label-pilot label latency summary test submission splits features router router-final analysis demo eval clean
 
 # Router and evaluation (CPU only). Override LABELS to point at another labels directory.
 LABELS := labels
@@ -22,6 +22,12 @@ router-final:
 # Validation numbers quoted in the report that router-final does not write out.
 analysis:
 	$(PYTHON) -m router.analysis --labels $(LABELS)
+
+# Live demo of the main pre-router on validation (about 7 s). Route your own question with
+# make demo Q="..." and, for multiple choice, CHOICES="option A|option B|...".
+# Library log noise is hidden; run python -m router.demo directly to see it.
+demo:
+	@HF_HUB_OFFLINE=1 $(PYTHON) -m router.demo --labels $(LABELS) $(if $(Q),--question "$(Q)") $(if $(CHOICES),--choices "$(CHOICES)") 2>/dev/null
 
 # The whole evaluation from the committed labels: no GPU and no LLM calls.
 # Setup is skipped when .venv already exists, so this also works offline (e.g. in Docker).
