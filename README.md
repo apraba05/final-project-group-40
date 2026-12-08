@@ -40,6 +40,11 @@ at the same cost. `make demo Q="your question"` routes a new question, and
 `CHOICES="A|B|C|D"` makes it multiple choice. It takes about 7 s and never reads
 the test sets.
 
+`make trace` follows one random validation question through the whole pipeline:
+the question and answer key, the end of each model's real answer from `labels/`,
+what the grader read, and what the main pre-router decided and what that cost.
+`make trace SEED=1` repeats a question.
+
 With Docker, the image installs `requirements.txt` (CPU-only torch) and downloads
 the embedding model at build time, so the run itself works offline:
 

@@ -60,6 +60,18 @@ def new_question_features(question: str, choices: list[str] | None) -> np.ndarra
     return np.hstack([text.to_numpy(dtype=float), vector]).astype(float)
 
 
+def load_router(labels: Path) -> tuple[object, pd.DataFrame, np.ndarray, Questions, float]:
+    """Fit the main pre-router and pick its threshold on validation, as run.py does."""
+    frame = load_frame(labels)
+    splits = assign_splits(frame)
+    model, p = fit_router(frame, splits)
+    val = frame[splits == "val"]
+    small, large, _ = normalised_costs(val, "real", load_prices())
+    q = Questions(val["small_correct"].to_numpy(), val["large_correct"].to_numpy(), small, large)
+    threshold = pick_threshold(curve(q, p, PRE), q.large_ok.mean())
+    return model, val, p, q, threshold
+
+
 def show_examples(val: pd.DataFrame, p: np.ndarray, threshold: float) -> None:
     """Print one validation question for each outcome."""
     to_small = p >= threshold
@@ -85,13 +97,7 @@ def main() -> None:
     parser.add_argument("--choices", default="", help="options separated by |")
     args = parser.parse_args()
 
-    frame = load_frame(args.labels)
-    splits = assign_splits(frame)
-    model, p = fit_router(frame, splits)
-    val = frame[splits == "val"]
-    small, large, _ = normalised_costs(val, "real", load_prices())
-    q = Questions(val["small_correct"].to_numpy(), val["large_correct"].to_numpy(), small, large)
-    threshold = pick_threshold(curve(q, p, PRE), q.large_ok.mean())
+    model, val, p, q, threshold = load_router(args.labels)
 
     if args.question:
         choices = [c.strip() for c in args.choices.split("|")] if args.choices else None
