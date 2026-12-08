@@ -105,11 +105,11 @@ are in `config/labelling.yaml`.
 | `config/`    | Prompt templates and model prices                     |
 | `data/`      | The question set (`questions.parquet`, committed)     |
 | `labelling/` | Scripts that build the question set and label answers |
+| `labels/`    | Both models' graded answers to every question        |
 | `router/`    | The router model                                      |
 | `tests/`     | Tests                                                 |
 | `results/`   | Experiment outputs                                    |
 | `figures/`   | Plots for the report                                  |
-| `report/`    | The written report                                    |
 
 ## Data
 
